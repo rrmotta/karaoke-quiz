@@ -27,7 +27,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -e .
       - name: Restaurar banco anterior
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: catalog/data/catalog.db
           key: catalog-db-${{ github.run_id }}
@@ -41,7 +41,7 @@ jobs:
       - run: catalog lyrics --limit 1000
       - run: catalog categorize
       - run: catalog stats
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: catalog/data/catalog.db
           key: catalog-db-${{ github.run_id }}
