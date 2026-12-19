@@ -1,0 +1,12 @@
+{
+  "category": "exemplo",
+  "artist": "Artista de Exemplo",
+  "title": "Música de Exemplo",
+  "videoId": "",
+  "startSeconds": 10,
+  "stopSeconds": 25,
+  "answerEndSeconds": 32,
+  "leadIn": ["(verso 1 de exemplo)", "(verso 2 de exemplo)"],
+  "answer": ["(verso que o jogador deve cantar)"],
+  "calibrated": false
+}

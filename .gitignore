@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Segredos e dados locais
+.env
+*.db
+*.db-journal
+catalog/data/channels.json
+catalog/data/exports/
+
+# Node / editores / SO
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+game/rounds/round.json

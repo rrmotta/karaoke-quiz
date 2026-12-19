@@ -1,0 +1,47 @@
+# Atualiza o catálogo (os Termos da API do YouTube pedem atualização em até 30 dias).
+# Para ativar: crie o secret YOUTUBE_API_KEY e a variável CATALOG_CHANNELS_JSON no repositório,
+# depois descomente o bloco "schedule".
+name: Atualizar catálogo
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "17 6 * * 1"   # toda segunda, 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: catalog
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      MB_USER_AGENT: karaoke-quiz-ci/0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Restaurar banco anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: catalog/data/catalog.db
+          key: catalog-db-${{ github.run_id }}
+          restore-keys: catalog-db-
+      - name: Canais
+        env:
+          CHANNELS: ${{ vars.CATALOG_CHANNELS_JSON }}
+        run: printf '%s' "$CHANNELS" > data/channels.json
+      - run: catalog crawl
+      - run: catalog enrich --limit 1000
+      - run: catalog lyrics --limit 1000
+      - run: catalog categorize
+      - run: catalog stats
+      - uses: actions/cache/save@v4
+        with:
+          path: catalog/data/catalog.db
+          key: catalog-db-${{ github.run_id }}

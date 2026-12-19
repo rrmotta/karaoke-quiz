@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>karaoke-quiz · protótipo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Continue a música</h1>
+      <p id="meta" class="muted">Carregando rodada…</p>
+    </header>
+
+    <!-- O player precisa ficar visível (Termos da API do YouTube). -->
+    <div id="player-wrap"><div id="player"></div></div>
+
+    <section id="lyrics" aria-live="polite"></section>
+
+    <div class="actions">
+      <button id="play" disabled>▶ Tocar</button>
+      <button id="reveal" disabled>Mostrar continuação</button>
+      <button id="resume" disabled>Continuar música</button>
+    </div>
+
+    <details>
+      <summary>Testar com outro vídeo</summary>
+      <form id="manual">
+        <label>ID do vídeo <input name="videoId" required placeholder="ex.: dQw4w9WgXcQ"></label>
+        <label>Começa em (s) <input name="startSeconds" type="number" step="0.1" value="0"></label>
+        <label>Para em (s) <input name="stopSeconds" type="number" step="0.1" required></label>
+        <label>Resposta até (s) <input name="answerEndSeconds" type="number" step="0.1"></label>
+        <label>Resposta <input name="answer" placeholder="verso esperado"></label>
+        <button type="submit">Usar</button>
+      </form>
+      <p class="muted">Ou gere uma rodada real: <code>catalog export-round --category grunge --out ../game/rounds/round.json</code></p>
+    </details>
+  </main>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="main.js"></script>
+</body>
+</html>

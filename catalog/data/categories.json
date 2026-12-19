@@ -1,0 +1,54 @@
+[
+  {
+    "id": "divas-2000s",
+    "name": "Divas dos anos 2000",
+    "match": {
+      "artist_type": [
+        "Person"
+      ],
+      "artist_gender": [
+        "Female"
+      ],
+      "year_min": 2000,
+      "year_max": 2009,
+      "genres_any": [
+        "pop",
+        "dance-pop",
+        "r&b",
+        "contemporary r&b",
+        "soul"
+      ]
+    }
+  },
+  {
+    "id": "grunge",
+    "name": "Grunge",
+    "match": {
+      "genres_any": [
+        "grunge",
+        "post-grunge"
+      ]
+    }
+  },
+  {
+    "id": "disney",
+    "name": "Músicas da Disney",
+    "match": {
+      "genres_any": [
+        "disney"
+      ],
+      "title_keywords_any": [
+        "disney"
+      ]
+    },
+    "match_mode": "any"
+  },
+  {
+    "id": "anos-80",
+    "name": "Anos 80",
+    "match": {
+      "year_min": 1980,
+      "year_max": 1989
+    }
+  }
+]
