@@ -27,7 +27,8 @@ def test_playlist_pagination_and_quota():
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.params["key"] == "k"
+        assert request.headers["x-goog-api-key"] == "k"
+        assert "key" not in request.url.params
         return httpx.Response(200, json=pages[request.url.params.get("pageToken")])
 
     yt = YouTubeClient("k", httpx.Client(transport=httpx.MockTransport(handler)))

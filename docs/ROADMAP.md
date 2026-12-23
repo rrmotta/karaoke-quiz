@@ -8,8 +8,12 @@
 - [x] Exportação de rodada + protótipo web com pausa no verso
 
 ## Fase 1: Catálogo
-- [ ] Lista curada de canais de karaokê (`catalog/data/channels.json`)
-- [ ] Ferramenta de calibração de offset (tocar o vídeo e marcar o primeiro verso)
+- [x] Lista curada de canais de karaokê (`catalog/data/channels.json`, 12 canais)
+- [x] Detecção automática da ordem artista/música nos títulos (inclusive canais mistos)
+- [x] Índice de busca do jogo (`catalog export-index` → `game/data/`) e busca por artista/música/categoria
+- [x] Ferramenta de calibração de offset (`game/calibrate.html` + `catalog import-calibrations`)
+- [ ] Chave da YouTube Data API configurada e `catalog channels check` sem falhas
+- [ ] Primeira varredura completa e índice publicado em `game/data/`
 - [ ] Revisão manual de amostras por categoria
 - [ ] Agendar a atualização de 30 dias (`refresh.yml`)
 

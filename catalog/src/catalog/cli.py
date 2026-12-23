@@ -19,30 +19,82 @@ def cmd_init_db(conn, args, settings):
     print(f"Banco pronto em {settings.db_path}")
 
 
-def cmd_crawl(conn, args, settings):
-    from catalog.titles import parse_title
+def _resolve_channels(yt, channels: list[dict]) -> list[tuple[dict, dict | None]]:
+    """Casa cada canal configurado com os dados oficiais da API (por id; senão por handle)."""
+    by_id = yt.channels_by_ids([c["id"] for c in channels if c.get("id")])
+    resolved = []
+    for ch in channels:
+        info = by_id.get(ch["id"]) if ch.get("id") else yt.channel_by_handle(ch["handle"])
+        resolved.append((ch, info))
+    return resolved
+
+
+def _selected(channels: list[dict], wanted: list[str] | None) -> list[dict]:
+    if not wanted:
+        return channels
+    keys = {w.lower() for w in wanted}
+    return [
+        c
+        for c in channels
+        if {(c.get("id") or "").lower(), (c.get("handle") or "").lower(), (c.get("name") or "").lower()}
+        & keys
+    ]
+
+
+def cmd_channels_check(conn, args, settings):
+    from catalog.channels import load_channels
     from catalog.youtube import YouTubeClient
 
     yt = YouTubeClient(settings.youtube_api_key)
-    channels = json.loads(Path(args.channels).read_text(encoding="utf-8"))
-    for ch in channels:
-        info = yt.channel_by_handle(ch["handle"])
+    channels = load_channels(Path(args.channels))
+    missing = 0
+    for ch, info in _resolve_channels(yt, channels):
+        label = ch.get("name") or ch.get("handle") or ch["id"]
         if not info:
-            print(f"! canal não encontrado: {ch['handle']}", file=sys.stderr)
+            missing += 1
+            print(f"✗ {label}: não encontrado ({ch.get('id') or ch.get('handle')})")
             continue
-        fmt = ch.get("title_format", "artist_first")
+        subs = f"{info['subscribers']:,}".replace(",", ".") if info["subscribers"] is not None else "?"
+        print(
+            f'✓ {label}: "{info["title"]}" {info["handle"] or ""} · {subs} inscritos · '
+            f"{info['video_count']} vídeos · id {info['id']}"
+        )
+    print(f"{len(channels) - missing}/{len(channels)} canais confirmados · cota usada: {yt.quota_used}")
+    if missing:
+        sys.exit(1)
+
+
+def cmd_crawl(conn, args, settings):
+    from catalog.channels import load_channels
+    from catalog.titles import TitleResolver
+    from catalog.youtube import YouTubeClient
+
+    yt = YouTubeClient(settings.youtube_api_key)
+    channels = _selected(load_channels(Path(args.channels)), args.channel)
+    for ch, info in _resolve_channels(yt, channels):
+        label = ch.get("name") or ch.get("handle") or ch.get("id")
+        if not info:
+            print(f"! canal não encontrado: {label}", file=sys.stderr)
+            continue
         db.upsert_channel(
             conn,
             channel_id=info["id"],
-            handle=ch["handle"],
+            handle=ch.get("handle") or info["handle"],
             title=info["title"],
-            title_format=fmt,
+            title_format=ch["title_format"],
             uploads_playlist_id=info["uploads_playlist_id"],
+            name=ch.get("name"),
+            language=ch.get("language"),
+            priority=ch["priority"],
         )
         ids = list(yt.playlist_video_ids(info["uploads_playlist_id"]))
+        if args.max_videos:
+            ids = ids[: args.max_videos]
+        videos = list(yt.videos(ids))
+        resolver = TitleResolver([v["title"] for v in videos], ch["title_format"])
         parsed_count = 0
-        for video in yt.videos(ids):
-            parsed = parse_title(video["title"], fmt)
+        for video in videos:
+            parsed = resolver.parse(video["title"])
             song_id = None
             if parsed:
                 song_id = db.get_or_create_song(conn, parsed.artist, parsed.title, parsed.key)
@@ -59,7 +111,8 @@ def cmd_crawl(conn, args, settings):
             )
         conn.execute("UPDATE channels SET last_crawled_at=? WHERE id=?", (db.now_iso(), info["id"]))
         conn.commit()
-        print(f"{ch['handle']}: {len(ids)} vídeos, {parsed_count} identificados")
+        order = resolver.default.replace("_", " ")
+        print(f"{label}: {len(videos)} vídeos, {parsed_count} identificados (ordem predominante: {order})")
     print(f"Cota da API usada: {yt.quota_used} unidades")
 
 
@@ -168,13 +221,47 @@ def cmd_export_round(conn, args, settings):
         print(out)
 
 
+def cmd_export_index(conn, args, settings):
+    from catalog.index_export import export
+
+    names = {r["id"]: r["name"] for r in load_rules(Path(args.rules))}
+    index = export(conn, Path(args.out), names)
+    playable = sum(1 for s in index["songs"] if s["hasLyrics"])
+    print(
+        f"Índice em {args.out}: {len(index['songs'])} músicas tocáveis "
+        f"({playable} com letra sincronizada), {len(index['channels'])} canais"
+    )
+
+
+def cmd_import_calibrations(conn, args, settings):
+    """Importa o JSON baixado da página game/calibrate.html: [{"videoId": ..., "offsetMs": ...}]."""
+    items = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    known = {r[0] for r in conn.execute("SELECT video_id FROM videos")}
+    done = 0
+    for item in items:
+        vid, off = item.get("videoId"), item.get("offsetMs")
+        if vid not in known or not isinstance(off, int):
+            print(f"! ignorado: {item}", file=sys.stderr)
+            continue
+        db.set_offset(conn, vid, off)
+        done += 1
+    conn.commit()
+    print(f"{done} calibrações importadas")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="catalog", description="Catalogador de instrumentais de karaokê")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("init-db").set_defaults(func=cmd_init_db)
     s = sub.add_parser("crawl")
     s.add_argument("--channels", default=str(DATA / "channels.json"))
+    s.add_argument("--channel", action="append", help="só este canal (id, @handle ou nome); repetível")
+    s.add_argument("--max-videos", type=int, help="limita vídeos por canal (para testes)")
     s.set_defaults(func=cmd_crawl)
+    s = sub.add_parser("channels", help="confere os canais de data/channels.json na API")
+    s.add_argument("action", choices=["check"])
+    s.add_argument("--channels", default=str(DATA / "channels.json"))
+    s.set_defaults(func=cmd_channels_check)
     for name, func in (("enrich", cmd_enrich), ("lyrics", cmd_lyrics)):
         s = sub.add_parser(name)
         s.add_argument("--limit", type=int, default=500)
@@ -192,6 +279,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out")
     s.add_argument("--allow-uncalibrated", action="store_true")
     s.set_defaults(func=cmd_export_round)
+    s = sub.add_parser("export-index", help="gera game/data/ para a busca do jogo")
+    s.add_argument("--out", default="../game/data")
+    s.add_argument("--rules", default=str(DATA / "categories.json"))
+    s.set_defaults(func=cmd_export_index)
+    s = sub.add_parser("import-calibrations")
+    s.add_argument("file")
+    s.set_defaults(func=cmd_import_calibrations)
     return p
 
 

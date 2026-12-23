@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 
 # Trechos que indicam a versão karaokê/instrumental e não fazem parte do nome da música.
@@ -42,25 +43,72 @@ def _clean(part: str) -> str:
     return _SPACES.sub(" ", part).strip(" -–—|\"'“”")
 
 
+def split_title(raw: str) -> tuple[str, str] | None:
+    """Remove marcações de karaokê e devolve as duas primeiras partes do título."""
+    stripped = _NOISE.sub(" ", raw)
+    parts = [p for p in (_clean(p) for p in _SEPARATORS.split(stripped)) if p]
+    if len(parts) < 2:
+        return None
+    return parts[0], parts[1]
+
+
 def parse_title(raw: str, title_format: str = "artist_first") -> ParsedTitle | None:
     """Retorna (artista, música) ou None se o título não tiver o formato esperado.
 
     title_format:
         artist_first -> "Artista - Música (Karaoke Version)"
         song_first   -> "Música - Artista | Karaoke Version | Canal"
+    Para canais com formato misto ou desconhecido, use TitleResolver com "auto".
     """
-    stripped = _NOISE.sub(" ", raw)
-    parts = [_clean(p) for p in _SEPARATORS.split(stripped)]
-    parts = [p for p in parts if p]
-    if len(parts) < 2:
-        return None
-    first, second = parts[0], parts[1]
-    if title_format == "song_first":
-        artist, title = second, first
-    elif title_format == "artist_first":
-        artist, title = first, second
-    else:
+    if title_format not in ("artist_first", "song_first"):
         raise ValueError(f"title_format desconhecido: {title_format}")
-    if not artist or not title:
+    parts = split_title(raw)
+    if not parts:
         return None
-    return ParsedTitle(artist=artist, title=title)
+    first, second = parts
+    if title_format == "song_first":
+        first, second = second, first
+    return ParsedTitle(artist=first, title=second)
+
+
+class TitleResolver:
+    """Decide a ordem artista/música olhando o canal inteiro.
+
+    Artistas se repetem entre os vídeos de um canal; nomes de música quase nunca. Em cada título,
+    a parte que mais aparece no resto do canal é o artista. Empates usam a ordem predominante do
+    canal ("auto") ou a ordem configurada.
+    """
+
+    def __init__(self, titles: list[str], title_format: str = "auto"):
+        if title_format not in ("auto", "artist_first", "song_first"):
+            raise ValueError(f"title_format desconhecido: {title_format}")
+        self.title_format = title_format
+        self.freq: Counter[str] = Counter()
+        split = [p for p in (split_title(t) for t in titles) if p]
+        for a, b in split:
+            self.freq[normalize(a)] += 1
+            self.freq[normalize(b)] += 1
+        votes = Counter(self._vote(a, b) for a, b in split)
+        votes.pop(None, None)
+        self.default = (
+            title_format
+            if title_format != "auto"
+            else ("song_first" if votes["song_first"] > votes["artist_first"] else "artist_first")
+        )
+
+    def _vote(self, a: str, b: str) -> str | None:
+        fa, fb = self.freq[normalize(a)], self.freq[normalize(b)]
+        if fa > fb:
+            return "artist_first"
+        if fb > fa:
+            return "song_first"
+        return None
+
+    def parse(self, raw: str) -> ParsedTitle | None:
+        parts = split_title(raw)
+        if not parts:
+            return None
+        order = self.default
+        if self.title_format == "auto":
+            order = self._vote(*parts) or self.default
+        return parse_title(raw, order)

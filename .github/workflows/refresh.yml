@@ -1,6 +1,7 @@
 # Atualiza o catálogo (os Termos da API do YouTube pedem atualização em até 30 dias).
-# Para ativar: crie o secret YOUTUBE_API_KEY e a variável CATALOG_CHANNELS_JSON no repositório,
-# depois descomente o bloco "schedule".
+# Para ativar: crie o secret YOUTUBE_API_KEY no repositório e descomente o bloco "schedule".
+# Os canais vêm de catalog/data/channels.json. O índice gerado para o jogo fica como artefato
+# "game-data" da execução (baixe e substitua game/data/).
 name: Atualizar catálogo
 
 on:
@@ -32,15 +33,19 @@ jobs:
           path: catalog/data/catalog.db
           key: catalog-db-${{ github.run_id }}
           restore-keys: catalog-db-
-      - name: Canais
-        env:
-          CHANNELS: ${{ vars.CATALOG_CHANNELS_JSON }}
-        run: printf '%s' "$CHANNELS" > data/channels.json
+      - name: Conferir canais (um canal fora do ar não interrompe a atualização)
+        run: catalog channels check
+        continue-on-error: true
       - run: catalog crawl
       - run: catalog enrich --limit 1000
       - run: catalog lyrics --limit 1000
       - run: catalog categorize
       - run: catalog stats
+      - run: catalog export-index --out ../game/data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-data
+          path: game/data
       - uses: actions/cache/save@v4
         with:
           path: catalog/data/catalog.db

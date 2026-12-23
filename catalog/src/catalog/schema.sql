@@ -1,7 +1,10 @@
 CREATE TABLE IF NOT EXISTS channels (
     id                  TEXT PRIMARY KEY,          -- ID do canal no YouTube (UC...)
-    handle              TEXT UNIQUE,
+    handle              TEXT,
     title               TEXT,
+    name                TEXT,                      -- nome curado em data/channels.json
+    language            TEXT,
+    priority            INTEGER NOT NULL DEFAULT 3, -- 1 = preferido quando há mais de um vídeo
     title_format        TEXT NOT NULL DEFAULT 'artist_first',
     uploads_playlist_id TEXT,
     last_crawled_at     TEXT

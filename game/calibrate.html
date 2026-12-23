@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>karaoke-quiz · calibração</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div>
+        <h1>Calibrar vídeos</h1>
+        <p class="muted">Ajusta a diferença entre o tempo da letra (gravação original) e o vídeo de karaokê.</p>
+      </div>
+      <a href="index.html">← Jogo</a>
+    </header>
+
+    <ol class="howto">
+      <li>Escolha uma música. As ainda não calibradas aparecem primeiro.</li>
+      <li>Clique em <b>Tocar</b>. Quando o verso destacado começar a ser cantado, aperte <kbd>Espaço</kbd> (ou <b>Marcar</b>).</li>
+      <li>Marque de 3 a 5 versos. Clique em <b>Testar</b> para ouvir se o corte cai no lugar e então em <b>Salvar</b>.</li>
+      <li>No fim, baixe o arquivo e rode <code>catalog import-calibrations calibrations.json</code>.</li>
+    </ol>
+
+    <section class="search">
+      <input id="q" type="search" placeholder="Filtrar músicas com letra…" aria-label="Filtrar">
+      <label class="check"><input id="only-pending" type="checkbox" checked> só não calibradas</label>
+    </section>
+    <ul id="songs" class="results compact"></ul>
+
+    <section id="work" hidden>
+      <h2 id="now"></h2>
+      <label>Versão <select id="videos"></select></label>
+      <div class="player-wrap"><div id="player"></div></div>
+      <div class="actions">
+        <button id="play">▶ Tocar</button>
+        <button id="mark">Marcar verso (Espaço)</button>
+        <button id="undo">Desfazer</button>
+        <button id="test" disabled>Testar</button>
+        <button id="save" disabled>Salvar</button>
+      </div>
+      <p id="offset" class="big"></p>
+      <ol id="lines" class="lines"></ol>
+    </section>
+
+    <section class="saved">
+      <h2>Calibrações salvas neste navegador <span id="count" class="muted"></span></h2>
+      <div class="actions">
+        <button id="download">Baixar calibrations.json</button>
+        <button id="clear">Limpar</button>
+      </div>
+      <pre id="saved-list"></pre>
+    </section>
+  </main>
+  <script type="module" src="js/calibrate.js"></script>
+</body>
+</html>

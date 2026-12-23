@@ -37,9 +37,11 @@ jobs:
         with:
           node-version: 22
       - name: Verificar sintaxe do protótipo
-        run: node --check game/main.js
+        run: for f in game/js/*.js game/config.js; do node --check "$f"; done
+      - name: Testes do jogo
+        run: node --test game/tests/*.test.mjs
       - name: Validar JSON das rodadas
         run: |
-          for f in game/rounds/*.json catalog/data/*.json; do
+          for f in game/data/index.json catalog/data/*.json; do
             node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" && echo "ok $f"
           done

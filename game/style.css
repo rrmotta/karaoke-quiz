@@ -3,8 +3,6 @@ body { margin: 0; display: grid; place-items: start center; min-height: 100vh; }
 main { width: min(800px, 100% - 2rem); padding: 2rem 0; }
 h1 { margin: 0 0 .25rem; }
 .muted { opacity: .7; }
-#player-wrap { aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
-#player-wrap iframe, #player { width: 100%; height: 100%; }
 #lyrics { min-height: 6rem; margin: 1rem 0; font-size: 1.25rem; line-height: 1.6; }
 #lyrics .answer { color: var(--accent); font-weight: 700; }
 #lyrics .blank { letter-spacing: .3em; }
@@ -13,3 +11,28 @@ button { font: inherit; padding: .6rem 1rem; border-radius: 6px; border: 1px sol
 button:disabled { opacity: .4; cursor: default; }
 form { display: grid; gap: .5rem; margin-top: .75rem; }
 label { display: grid; gap: .2rem; }
+
+.top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+.top a { white-space: nowrap; }
+.search { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.search input[type=search] { flex: 1 1 16rem; font: inherit; padding: .6rem .8rem; border-radius: 6px; border: 1px solid #8886; }
+.search select { font: inherit; padding: .55rem; border-radius: 6px; }
+.check { display: inline-flex; align-items: center; gap: .3rem; }
+.results { list-style: none; padding: 0; margin: 0 0 1rem; max-height: 22rem; overflow: auto; }
+.results li { padding: .25rem 0; border-bottom: 1px solid #8882; }
+.results button { border: 0; background: none; padding: .3rem 0; text-align: left; color: inherit; }
+.results button:hover { color: var(--accent); }
+.results.compact { max-height: 14rem; }
+.badge { font-size: .75rem; padding: .1rem .4rem; border-radius: 999px; background: #8883; }
+.badge.ok { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.player-wrap { aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; margin: .75rem 0; }
+.player-wrap iframe, #player { width: 100%; height: 100%; }
+.howto { line-height: 1.6; }
+.lines { max-height: 18rem; overflow: auto; padding-left: 2.5rem; }
+.lines li { cursor: pointer; padding: .15rem 0; }
+.lines li.next { font-weight: 700; color: var(--accent); }
+.lines li.tapped { text-decoration: underline; }
+.big { font-size: 1.2rem; font-weight: 600; }
+.saved pre { background: #8881; padding: .75rem; border-radius: 6px; overflow: auto; max-height: 12rem; }
+kbd { border: 1px solid #8888; border-radius: 4px; padding: 0 .3rem; }
+#video-choice select, .work select, #work select { font: inherit; padding: .3rem; border-radius: 6px; }
