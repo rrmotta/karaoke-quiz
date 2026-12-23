@@ -48,3 +48,14 @@ def test_uncalibrated_videos_are_skipped_by_default():
 
 def test_unknown_category():
     assert build_round(make_db(), "disney") is None
+
+
+def test_init_db_upgrades_old_channels_table():
+    conn = db.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE channels (id TEXT PRIMARY KEY, handle TEXT UNIQUE, title TEXT, "
+        "title_format TEXT NOT NULL DEFAULT 'artist_first', uploads_playlist_id TEXT, last_crawled_at TEXT)"
+    )
+    db.init_db(conn)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(channels)")}
+    assert {"name", "language", "priority"} <= cols

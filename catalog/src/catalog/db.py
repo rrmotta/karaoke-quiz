@@ -20,18 +20,43 @@ def connect(path: Path | str) -> sqlite3.Connection:
     return conn
 
 
+# Colunas acrescentadas depois da primeira versão do esquema: (tabela, coluna, definição).
+_ADDED_COLUMNS = [
+    ("channels", "name", "TEXT"),
+    ("channels", "language", "TEXT"),
+    ("channels", "priority", "INTEGER NOT NULL DEFAULT 3"),
+]
+
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(files("catalog").joinpath("schema.sql").read_text(encoding="utf-8"))
+    for table, column, definition in _ADDED_COLUMNS:
+        existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
     conn.commit()
 
 
-def upsert_channel(conn, *, channel_id, handle, title, title_format, uploads_playlist_id) -> None:
+def upsert_channel(
+    conn,
+    *,
+    channel_id,
+    handle,
+    title,
+    title_format,
+    uploads_playlist_id,
+    name=None,
+    language=None,
+    priority=3,
+) -> None:
     conn.execute(
-        """INSERT INTO channels (id, handle, title, title_format, uploads_playlist_id)
-           VALUES (?, ?, ?, ?, ?)
+        """INSERT INTO channels (id, handle, title, title_format, uploads_playlist_id, name, language,
+                                 priority)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET handle=excluded.handle, title=excluded.title,
-             title_format=excluded.title_format, uploads_playlist_id=excluded.uploads_playlist_id""",
-        (channel_id, handle, title, title_format, uploads_playlist_id),
+             title_format=excluded.title_format, uploads_playlist_id=excluded.uploads_playlist_id,
+             name=excluded.name, language=excluded.language, priority=excluded.priority""",
+        (channel_id, handle, title, title_format, uploads_playlist_id, name, language, priority),
     )
 
 

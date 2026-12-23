@@ -1,6 +1,6 @@
 import pytest
 
-from catalog.titles import normalize, parse_title
+from catalog.titles import TitleResolver, normalize, parse_title
 
 
 @pytest.mark.parametrize(
@@ -47,3 +47,37 @@ def test_key_is_stable_across_formats():
     a = parse_title("Adele - Hello (Karaoke Version)", "artist_first")
     b = parse_title("Hello - Adele | Karaoke Version | KaraFun", "song_first")
     assert a.key == b.key
+
+
+def test_resolver_detects_song_first_channel():
+    titles = [
+        "Hello - Adele | Karaoke Version | KaraFun",
+        "Skyfall - Adele | Karaoke Version | KaraFun",
+        "Halo - Beyoncé | Karaoke Version | KaraFun",
+        "Crazy in Love - Beyoncé | Karaoke Version | KaraFun",
+        "Lose Yourself - Eminem | Karaoke Version | KaraFun",
+    ]
+    r = TitleResolver(titles, "auto")
+    assert r.default == "song_first"
+    # Artista que aparece uma vez só segue a ordem predominante do canal.
+    p = r.parse("Lose Yourself - Eminem | Karaoke Version | KaraFun")
+    assert (p.artist, p.title) == ("Eminem", "Lose Yourself")
+
+
+def test_resolver_handles_mixed_order_titles():
+    titles = [
+        "Amado Batista - Folha Seca - Karaokê",
+        "Amado Batista - Princesa - Karaokê",
+        "Secretária - Amado Batista - Karaokê",
+        "Karametade - Morango do Nordeste - Karaokê",
+        "Karametade - Lua - Karaokê",
+    ]
+    r = TitleResolver(titles, "auto")
+    mixed = r.parse("Secretária - Amado Batista - Karaokê")
+    assert (mixed.artist, mixed.title) == ("Amado Batista", "Secretária")
+    assert r.parse("Karametade - Lua - Karaokê").artist == "Karametade"
+
+
+def test_resolver_fixed_format_ignores_frequency():
+    r = TitleResolver(["A - X", "B - X"], "artist_first")
+    assert r.parse("A - X").artist == "A"

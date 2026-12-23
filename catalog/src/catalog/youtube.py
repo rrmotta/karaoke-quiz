@@ -29,24 +29,41 @@ class YouTubeClient:
         self.quota_used = 0
 
     def _get(self, path: str, cost: int = 1, **params) -> dict:
-        params["key"] = self.api_key
-        resp = self.http.get(f"{API}/{path}", params=params)
+        # A chave vai no cabeçalho (aceito pelas APIs do Google) para poder ser injetada por proxy
+        # e não aparecer em URLs de log.
+        resp = self.http.get(f"{API}/{path}", params=params, headers={"X-Goog-Api-Key": self.api_key})
         resp.raise_for_status()
         self.quota_used += cost
         return resp.json()
 
-    def channel_by_handle(self, handle: str) -> dict | None:
-        """Retorna {id, title, uploads_playlist_id} do canal."""
-        data = self._get("channels", part="snippet,contentDetails", forHandle=handle)
-        items = data.get("items") or []
-        if not items:
-            return None
-        item = items[0]
+    @staticmethod
+    def _channel(item: dict) -> dict:
+        stats = item.get("statistics", {})
         return {
             "id": item["id"],
             "title": item["snippet"]["title"],
+            "handle": item["snippet"].get("customUrl"),
+            "country": item["snippet"].get("country"),
             "uploads_playlist_id": item["contentDetails"]["relatedPlaylists"]["uploads"],
+            "subscribers": int(stats["subscriberCount"]) if "subscriberCount" in stats else None,
+            "video_count": int(stats["videoCount"]) if "videoCount" in stats else None,
         }
+
+    def channel_by_handle(self, handle: str) -> dict | None:
+        """Retorna {id, title, handle, uploads_playlist_id, ...} do canal."""
+        data = self._get("channels", part="snippet,contentDetails,statistics", forHandle=handle)
+        items = data.get("items") or []
+        return self._channel(items[0]) if items else None
+
+    def channels_by_ids(self, channel_ids: list[str]) -> dict[str, dict]:
+        """Busca até 50 canais por chamada (1 unidade de cota cada chamada)."""
+        found: dict[str, dict] = {}
+        for i in range(0, len(channel_ids), 50):
+            batch = channel_ids[i : i + 50]
+            data = self._get("channels", part="snippet,contentDetails,statistics", id=",".join(batch))
+            for item in data.get("items", []):
+                found[item["id"]] = self._channel(item)
+        return found
 
     def playlist_video_ids(self, playlist_id: str) -> Iterator[str]:
         token = None

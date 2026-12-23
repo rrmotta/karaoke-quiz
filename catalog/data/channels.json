@@ -1,0 +1,118 @@
+[
+  {
+    "id": "UCwTRjvjVge51X-ILJ4i22ew",
+    "handle": "@singkingkaraoke",
+    "name": "Sing King",
+    "title_format": "artist_first",
+    "language": "en",
+    "focus": ["pop", "hits atuais", "divas", "rock"],
+    "priority": 1,
+    "source": "vidiq.com/youtube-stats/channel/UCwTRjvjVge51X-ILJ4i22ew"
+  },
+  {
+    "id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+    "name": "KaraFun Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["pop", "rock", "clássicos", "disney"],
+    "priority": 1,
+    "source": "vidiq.com/youtube-stats/channel/UCbqcG1rdt9LMwOJN4PyGTKg"
+  },
+  {
+    "id": "UCYi9TC1HC_U2kaRAK6I4FSQ",
+    "name": "Stingray Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["pop", "rock", "country", "clássicos"],
+    "priority": 1,
+    "notes": "Maior biblioteca licenciada de karaokê; candidata a parceria B2B (ver docs/LEGAL.md).",
+    "source": "vidiq.com/youtube-stats/channel/UCYi9TC1HC_U2kaRAK6I4FSQ"
+  },
+  {
+    "id": "UCIk6z4gxI5ADYK7HmNiJvNg",
+    "handle": "@sing2piano",
+    "name": "Sing2Piano",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["piano", "musicais", "baladas", "disney"],
+    "priority": 2,
+    "notes": "Instrumental só de piano: bom para baladas e musicais, mais difícil em rock.",
+    "source": "vidiq.com/youtube-stats/channel/UCIk6z4gxI5ADYK7HmNiJvNg"
+  },
+  {
+    "id": "UCwU0jKwBA9pDysMi2uewNMw",
+    "name": "My All Time Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["clássicos", "anos 70-90"],
+    "priority": 2,
+    "source": "vidiq.com/youtube-stats/channel/UCwU0jKwBA9pDysMi2uewNMw"
+  },
+  {
+    "id": "UCgTrJ_j4rlHyBUlAnU1cHYg",
+    "name": "Vocal Star Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["pop", "rock"],
+    "priority": 2,
+    "source": "vidiq.com/youtube-stats/channel/UCgTrJ_j4rlHyBUlAnU1cHYg"
+  },
+  {
+    "id": "UCwXOPyNfdUIhsM4NykfhPFw",
+    "name": "CC Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["pop"],
+    "priority": 3,
+    "source": "vidiq.com/youtube-stats/channel/UCwXOPyNfdUIhsM4NykfhPFw"
+  },
+  {
+    "id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+    "name": "Musisi Karaoke",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["pop", "baladas"],
+    "priority": 3,
+    "source": "vidiq.com/youtube-stats/channel/UCJw1qyMF4m3ZIBWdhogkcsw"
+  },
+  {
+    "id": "UCrk8mp-ugqtAbjif6JARjlw",
+    "name": "Zoom Karaoke Official",
+    "title_format": "auto",
+    "language": "en",
+    "focus": ["rock", "pop britânico"],
+    "priority": 3,
+    "notes": "ID visto só em espelho de terceiros; confirmar com `catalog channels check`.",
+    "source": "yt2009-a6hh.onrender.com/channel/UCrk8mp-ugqtAbjif6JARjlw"
+  },
+  {
+    "id": "UC-SM2X-QPVX1S4VqeLlMbhA",
+    "name": "Muramatsu Karaoke",
+    "title_format": "auto",
+    "language": "pt",
+    "focus": ["mpb", "internacional"],
+    "priority": 2,
+    "notes": "ID visto só em espelho de terceiros; confirmar com `catalog channels check`.",
+    "source": "yt2009-a6hh.onrender.com/channel/UC-SM2X-QPVX1S4VqeLlMbhA"
+  },
+  {
+    "id": "UCFJOrnVeCIlJu1GYzslYtEA",
+    "handle": "@clubinhodokaraoke",
+    "name": "Clubinho do Karaokê",
+    "title_format": "auto",
+    "language": "pt",
+    "focus": ["sertanejo", "pagode", "mpb", "rock nacional"],
+    "priority": 1,
+    "notes": "Títulos com ordem mista (\"Artista - Música\" e \"Música - Artista\"); por isso \"auto\".",
+    "source": "vidiq.com/youtube-stats/channel/UCFJOrnVeCIlJu1GYzslYtEA"
+  },
+  {
+    "id": "UCwBdkF_KXF5K1R8mUOkzz_w",
+    "name": "Karaokê Viny Teclas",
+    "title_format": "auto",
+    "language": "pt",
+    "focus": ["sertanejo", "gospel", "mpb"],
+    "priority": 2,
+    "source": "vidiq.com/youtube-stats/channel/UCwBdkF_KXF5K1R8mUOkzz_w"
+  }
+]
